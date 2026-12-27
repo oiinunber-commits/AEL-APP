@@ -27,7 +27,7 @@ export default function MapScreen({ map, onCenter, onPin, children, own, face, t
       </TouchableOpacity>}
       {!!route && <View style={{ position: 'absolute', top: top + 34, alignSelf: 'center', backgroundColor: '#556B2F', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 18, elevation: 6 }}>
         <Text style={{ color: '#fff', fontWeight: '800' }}>{trip ? `${route.min} min · ${route.km.toFixed(1).replace('.', ',')} km ${map.focus === 'a' ? toPickup : 'até o destino'}` : `${route.km.toFixed(1).replace('.', ',')} km · ${route.min} min`}</Text></View>}
-      {!map.picking && !route && <TouchableOpacity accessibilityRole="button" accessibilityLabel={full ? 'Voltar ao painel' : 'Mapa em tela cheia'} onPress={() => setFull((f) => !f)}
+      {(full || (!map.picking && !route)) && <TouchableOpacity accessibilityRole="button" accessibilityLabel={full ? 'Voltar ao painel' : 'Mapa em tela cheia'} onPress={() => setFull((f) => !f)}
         style={{ alignSelf: 'flex-end', marginHorizontal: 14, marginTop: -6, marginBottom: 10, width: 52, height: 52, borderRadius: 26, backgroundColor: '#101c0d', alignItems: 'center', justifyContent: 'center', elevation: 5 }}>
         <Icon name={full ? 'fullscreen-exit' : 'fullscreen'} size={26} color="#faf1e4" />
       </TouchableOpacity>}
