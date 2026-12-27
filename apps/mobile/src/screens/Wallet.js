@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Text, View } from 'react-native';
 import { TouchableOpacity } from '../Toque';
 import * as Clipboard from 'expo-clipboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -46,6 +46,21 @@ export default function Wallet() {
   return (
     <Page title={<></>} top={top}>
       <Week />
+      <Modal visible={mode === 'in'} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => { setMode(null); setPix(null); }}>
+        <View style={{ flex: 1, backgroundColor: '#0a0a0a', padding: 22, paddingTop: 30 }}>
+          <Text style={{ color: '#faf1e4', fontSize: 26, fontWeight: '900', marginBottom: 6 }}>Recarregar com Pix</Text>
+          {pix ? <>
+            <Text style={{ color: '#c9d6a8', marginBottom: 4 }}>Código de {money(pix.amount)}. Para outro valor, gere um código novo.</Text>
+            <PixBox pix={pix} />
+          </> : <>
+            <Text style={{ color: '#c9d6a8', marginBottom: 10 }}>Escolha o valor e gere o código Pix.</Text>
+            <View style={s.row}>{[...new Set([Number(w.min_topup), 20, 50])].map((v) => <View key={v} style={{ flex: 1 }}><Btn title={money(v).replace(',00', '')} secondary disabled={busy} onPress={() => topup(v)} /></View>)}</View>
+            <Input placeholder={`Outro valor (mínimo ${money(w.min_topup)})`} keyboardType="decimal-pad" value={amount} onChangeText={setAmount} />
+            <Btn title={busy ? 'Gerando Pix…' : 'Gerar Pix'} disabled={busy} onPress={() => topup(parseMoney(amount))} />
+          </>}
+          <Btn title="Fechar" secondary onPress={() => { setMode(null); setPix(null); }} />
+        </View>
+      </Modal>
       <View style={{ backgroundColor: '#101c0d', borderRadius: 28, padding: 20, marginTop: 12, overflow: 'hidden', elevation: 3, shadowColor: '#101c0d', shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } }}>
         <View style={{ position: 'absolute', top: -70, right: -50, width: 180, height: 180, borderRadius: 90, backgroundColor: 'rgba(246,245,239,0.07)' }} />
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
@@ -63,11 +78,6 @@ export default function Wallet() {
         {!pixKey?.direct && <TouchableOpacity accessibilityRole="button" disabled={waiting || bal < Number(w.min_payout)} onPress={() => open('out')} style={{ alignItems: 'center', borderWidth: 1, borderColor: 'rgba(246,245,239,0.4)', borderRadius: 18, paddingVertical: 14, marginTop: 9, opacity: waiting || bal < Number(w.min_payout) ? 0.5 : 1 }}>
           <Text style={{ color: '#f6f5ef', fontWeight: '800' }}>Sacar</Text>
         </TouchableOpacity>}
-        {mode === 'in' && (pix ? <PixBox pix={pix} /> : <>
-          <View style={s.row}>{[...new Set([Number(w.min_topup), 20, 50])].map((v) => <View key={v} style={{ flex: 1 }}><Btn title={money(v).replace(',00', '')} secondary disabled={busy} onPress={() => topup(v)} /></View>)}</View>
-          <Input placeholder={`Outro valor (mínimo ${money(w.min_topup)})`} keyboardType="decimal-pad" value={amount} onChangeText={setAmount} />
-          <Btn title={busy ? 'Gerando Pix…' : 'Gerar Pix'} disabled={busy} onPress={() => topup(parseMoney(amount))} />
-        </>)}
         {mode === 'out' && <>
           <Input placeholder="Valor" keyboardType="decimal-pad" value={amount} onChangeText={setAmount} />
           <Input placeholder="Sua chave Pix" autoCapitalize="none" value={key} onChangeText={setKey} />
