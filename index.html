@@ -29,13 +29,13 @@ p{margin:0}
 
 /* ===== Logo igual à foto: folha + AEL + Corridas ===== */
 .logo{display:inline-flex;align-items:flex-start;gap:2px;text-decoration:none;color:var(--moss-deep);flex:none}
-.logo .leaf{width:64px;height:44px;object-fit:contain;margin-right:-8px;margin-top:2px}
+.logo .leaf{width:72px;height:38px;object-fit:contain;flex:none;margin-right:14px;margin-top:6px}
 .logo .word{display:flex;flex-direction:column;line-height:.92}
 .logo .ael{font-size:42px;font-weight:900;font-style:italic;letter-spacing:-.02em}
-.logo .corridas{font-family:"Great Vibes",cursive;font-size:27px;color:var(--moss);margin-top:1px;margin-left:34px;line-height:1}
-.logo.small .leaf{width:32px;height:32px}
+.logo .corridas{font-family:"Great Vibes",cursive;font-size:27px;color:var(--moss);margin-top:1px;margin-left:0;line-height:1}
+.logo.small .leaf{width:52px;height:28px;margin-right:10px}
 .logo.small .ael{font-size:30px}
-.logo.small .corridas{font-size:20px;margin-left:24px}
+.logo.small .corridas{font-size:20px;margin-left:0}
 
 /* ===== Topo igual à foto ===== */
 header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -77,9 +77,9 @@ nav.main a:hover{color:var(--moss-dark)}
 .phone{position:absolute;z-index:3;right:max(18px,calc((100vw - 1240px)/2));top:26px;width:284px;border-radius:46px;padding:10px;background:#04100A;box-shadow:0 34px 70px rgba(4,16,10,.42)}
 .screen{background:var(--paper);border-radius:38px;overflow:hidden;color:var(--ink)}
 .screen-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px}
-.screen-head .logo .leaf{width:22px;height:22px;margin-right:-5px}
+.screen-head .logo .leaf{width:36px;height:18px;margin-right:8px;margin-top:3px}
 .screen-head .logo .ael{font-size:21px}
-.screen-head .logo .corridas{font-size:14px;margin-left:17px}
+.screen-head .logo .corridas{font-size:14px;margin-left:0}
 .avatar{width:36px;height:36px;border-radius:50%;background:var(--beige-2);display:grid;place-items:center;color:var(--moss)}
 .avatar svg{width:21px;height:21px}
 .screen h3{font-size:21px;font-weight:800;color:var(--moss-ink);padding:8px 18px 2px;line-height:1.22}
@@ -193,7 +193,7 @@ footer nav a:hover{color:#fff}
 @media (max-width:860px){
   nav.main{display:none}
   .topbar{gap:14px;min-height:70px}
-  .logo .leaf{width:32px;height:32px}
+  .logo .leaf{width:52px;height:28px;margin-right:10px}
   .logo .ael{font-size:30px}
   .logo .corridas{font-size:20px;margin-left:24px}
   .topbar .btn{margin-left:auto;padding:11px 20px;font-size:15px;min-height:48px}
