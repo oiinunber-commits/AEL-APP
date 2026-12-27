@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Image, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Image, PanResponder, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { TouchableOpacity } from './Toque';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import RideMap, { useLastPosition } from './RideMap';
@@ -10,6 +10,14 @@ import { C, Icon } from './ui';
 export default function MapScreen({ map, onCenter, onPin, children, own, face, toPickup = 'até o passageiro' }) {
   const { height } = useWindowDimensions(), { top } = useSafeAreaInsets();
   const [sheet, setSheet] = useState(300), [recenter, setRecenter] = useState(0), [full, setFull] = useState(false);
+  const expand = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dy) > 8 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+    onPanResponderRelease: (_, gesture) => {
+      if (gesture.dy > 50) setFull(true);
+      else if (gesture.dy < -50) setFull(false);
+    },
+  })).current;
+  useEffect(() => { if (!map.picking) setFull(false); }, [map.picking]);
   const last = useLastPosition(map.me || map.driver), home = map.city ? [map.city.lat, map.city.lng] : last;
   const trip = map.driver && map.focus;
   // hook sempre na mesma ordem: retorno antecipado antes dele fechava o app ao trocar de tela
@@ -18,7 +26,10 @@ export default function MapScreen({ map, onCenter, onPin, children, own, face, t
   if (map.plain) return <View style={{ flex: 1, backgroundColor: '#ffffff' }}>{children}</View>;
   return (
     <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-      <RideMap data={{ ...map, home, route: route?.line, top: top + 6, bottom: full ? 0 : Math.round(Math.max(0, sheet - 8)) }} recenter={recenter} onCenter={onCenter} onPin={onPin} />
+      <RideMap data={{ ...map, home, route: route?.line, top: top + 6, bottom: full ? 0 : Math.round(Math.max(0, sheet - 8)) }} recenter={recenter} onCenter={onCenter} onPin={(coord, src) => {
+        if (map.picking && full) setFull(false);
+        onPin?.(coord, src);
+      }} />
       {!route && !map.picking && map.chrome !== false && <View pointerEvents="none" style={{ position: 'absolute', top: top + 14, left: 14, backgroundColor: '#101c0d', borderRadius: 16, paddingVertical: 8, paddingHorizontal: 14, elevation: 5 }}>
         <Text style={{ color: '#f6f5ef', fontFamily: 'Roboto', fontSize: 18, fontWeight: '900', letterSpacing: 1 }}>AEL</Text>
       </View>}
@@ -39,6 +50,9 @@ export default function MapScreen({ map, onCenter, onPin, children, own, face, t
       </TouchableOpacity>}
       {!full && <View onLayout={(e) => setSheet(e.nativeEvent.layout.height)}
         style={{ backgroundColor: '#ffffff', borderTopLeftRadius: 34, borderTopRightRadius: 34, borderTopWidth: 1, borderColor: C.line, maxHeight: height * (map.searching ? 0.84 : map.sheetRatio || 0.7), elevation: 12, overflow: 'hidden' }}>
+        <View {...expand.panHandlers} accessibilityLabel="Arraste para expandir o mapa" style={{ height: 24, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 38, height: 4, borderRadius: 2, backgroundColor: '#c9cec3' }} />
+        </View>
         {own ? children : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 14 }}>{children}</ScrollView>}
       </View>}
       </View>
