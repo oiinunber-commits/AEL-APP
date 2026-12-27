@@ -15,7 +15,7 @@ const CAR = '<svg viewBox="0 0 48 48" width="48" height="48"><rect x="11" y="4" 
 
 const page = () => `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>${MAP_CSS} html,body,#m{height:100%;margin:0;background:#0e1713;overflow:hidden}
-.me{width:20px;height:20px;border-radius:50%;background:#556B2F;border:4px solid #fff;box-shadow:0 0 0 16px #556B2F33,0 2px 6px #000a;box-sizing:border-box;width:26px;height:26px}
+.me{position:relative;width:26px;height:26px;border-radius:50%;background:#faf1e4;border:4px solid #0a0a0a;box-sizing:border-box;box-shadow:0 0 0 14px #faf1e433,0 2px 6px #000a}.me i{position:absolute;left:50%;bottom:50%;width:0;height:0;margin-left:-34px;border-left:34px solid transparent;border-right:34px solid transparent;border-bottom:64px solid rgba(250,241,228,.38);transform-origin:50% 100%;transform:rotate(var(--h,0deg))}
 .pin{width:48px;height:64px}.pin b{position:absolute;left:0;top:0;width:48px;height:48px;border:3px solid #fff;box-sizing:border-box;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px #000a}
 .pin i{position:absolute;left:15px;top:15px;width:18px;height:18px;border-radius:50%;background:#fff}
 .a b{background:#556B2F}.b b{background:#101c0d}.pin em{position:absolute;left:0;top:9px;width:48px;text-align:center;color:#fff;font:800 13px/15px Roboto,sans-serif;font-style:normal}
@@ -40,6 +40,7 @@ function put(id,p,make,anchor,drag,html){if(!p){if(k[id]){k[id].remove();delete 
    k[id].on('dragend',function(){delete dragging[id];notify()})}}
  else{if(k[id].setDraggable)k[id].setDraggable(!!drag);if(html!==undefined&&k[id]._h!==html){k[id]._h=html;k[id].getElement().innerHTML=html}if(!dragging[id])k[id].setLngLat(ll(p))}}
 function bearing(a,b){var y=(b.lng-a.lng)*Math.cos(a.lat*Math.PI/180),x=b.lat-a.lat;return Math.atan2(y,x)*180/Math.PI}
+var meAnim;function glideMe(a,b){if(!k.u)return;var A=new maplibregl.LngLat(a.lng,a.lat),B=new maplibregl.LngLat(b[1],b[0]);if(A.distanceTo(B)<2)return;if(A.distanceTo(B)>400){k.u.setLngLat(B);return}cancelAnimationFrame(meAnim);var t0=performance.now();(function f(t){var q=Math.min(1,(t-t0)/900);k.u&&k.u.setLngLat([A.lng+(B.lng-A.lng)*q,A.lat+(B.lat-A.lat)*q]);if(q<1)meAnim=requestAnimationFrame(f)})(t0)}
 var anim;function drive(p){if(!k.v||!p)return;var a=k.v.getLngLat(),b=new maplibregl.LngLat(p[1],p[0]);
  if(a.distanceTo(b)<4)return;
  k.v.getElement().firstChild.style.transform='rotate('+bearing(a,b)+'deg)';
@@ -59,7 +60,8 @@ function fit(ms){var d=last,pts=[];if(d.picking)return;
 window.show=function(d){if(!map)return;var first=!last.seen,was=last.picking;last=d;d.seen=1;
  document.documentElement.style.setProperty('--t',d.top+'px');
  if(pad.top!==d.top||pad.bottom!==d.bottom){pad={top:d.top,bottom:d.bottom,left:0,right:0};map.setPadding(pad);fitted=''}
- put('u',d.me,function(){return el('','me')});
+ var prevMe=k.u&&d.me?k.u.getLngLat():null;put('u',d.me,function(){return el('<i></i>','me')});
+ if(k.u&&d.me){if(d.me[2]!=null)k.u.getElement().style.setProperty('--h',d.me[2]+'deg');if(prevMe)glideMe(prevMe,d.me)}
  var etaHtml=d.etaMin?'<b></b><em>'+d.etaMin+'<br>min</em>':'<b></b><i></i>';
  put('a',d.picking?null:d.pickup,function(){return el(etaHtml,'pin a')},'bottom',d.tapable,etaHtml);
  put('b',d.picking?null:d.dest,function(){return el('<b></b><i></i>','pin b')},'bottom',d.tapable);
@@ -113,9 +115,9 @@ export function useMyPosition(ask, precise) {
       if (p.status !== 'granted' || !alive) return;
       const quick = await Location.getLastKnownPositionAsync().catch(() => null);
       if (quick && alive) setMe((m) => m || [quick.coords.latitude, quick.coords.longitude]);
-      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).then((l) => alive && setMe([l.coords.latitude, l.coords.longitude]), () => {});
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }).then((l) => alive && setMe([l.coords.latitude, l.coords.longitude, l.coords.heading ?? null]), () => {});
       const w = await Location.watchPositionAsync(precise ? { accuracy: Location.Accuracy.High, timeInterval: 4000, distanceInterval: 8 } : { accuracy: Location.Accuracy.Balanced, timeInterval: 15000, distanceInterval: 30 },
-        (l) => alive && setMe([l.coords.latitude, l.coords.longitude]));
+        (l) => alive && setMe([l.coords.latitude, l.coords.longitude, l.coords.heading ?? null]));
       alive ? (sub = w) : w.remove();
     })().catch(() => {});
     return () => { alive = false; sub?.remove(); };
