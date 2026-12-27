@@ -9,7 +9,7 @@ import { C, Icon } from './ui';
 /** Mapa em tela cheia com um painel embaixo. `own`: o conteúdo cuida da própria rolagem (botão fixo embaixo). */
 export default function MapScreen({ map, onCenter, onPin, children, own, face, toPickup = 'até o passageiro' }) {
   const { height } = useWindowDimensions(), { top } = useSafeAreaInsets();
-  const [sheet, setSheet] = useState(300), [recenter, setRecenter] = useState(0);
+  const [sheet, setSheet] = useState(300), [recenter, setRecenter] = useState(0), [full, setFull] = useState(false);
   const last = useLastPosition(map.me || map.driver), home = map.city ? [map.city.lat, map.city.lng] : last;
   const trip = map.driver && map.focus;
   // hook sempre na mesma ordem: retorno antecipado antes dele fechava o app ao trocar de tela
@@ -18,7 +18,7 @@ export default function MapScreen({ map, onCenter, onPin, children, own, face, t
   if (map.plain) return <View style={{ flex: 1, backgroundColor: '#ffffff' }}>{children}</View>;
   return (
     <View style={{ flex: 1, justifyContent: 'flex-end' }}>
-      <RideMap data={{ ...map, home, route: route?.line, top: top + 6, bottom: Math.round(Math.max(0, sheet - 8)) }} recenter={recenter} onCenter={onCenter} onPin={onPin} />
+      <RideMap data={{ ...map, home, route: route?.line, top: top + 6, bottom: full ? 0 : Math.round(Math.max(0, sheet - 8)) }} recenter={recenter} onCenter={onCenter} onPin={onPin} />
       {!route && !map.picking && map.chrome !== false && <View pointerEvents="none" style={{ position: 'absolute', top: top + 14, left: 14, backgroundColor: '#101c0d', borderRadius: 16, paddingVertical: 8, paddingHorizontal: 14, elevation: 5 }}>
         <Text style={{ color: '#f6f5ef', fontFamily: 'Roboto', fontSize: 18, fontWeight: '900', letterSpacing: 1 }}>AEL</Text>
       </View>}
@@ -27,16 +27,20 @@ export default function MapScreen({ map, onCenter, onPin, children, own, face, t
       </TouchableOpacity>}
       {!!route && <View style={{ position: 'absolute', top: top + 34, alignSelf: 'center', backgroundColor: '#556B2F', borderRadius: 999, paddingVertical: 9, paddingHorizontal: 18, elevation: 6 }}>
         <Text style={{ color: '#fff', fontWeight: '800' }}>{trip ? `${route.min} min · ${route.km.toFixed(1).replace('.', ',')} km ${map.focus === 'a' ? toPickup : 'até o destino'}` : `${route.km.toFixed(1).replace('.', ',')} km · ${route.min} min`}</Text></View>}
+      {!map.picking && !route && <TouchableOpacity accessibilityRole="button" accessibilityLabel={full ? 'Voltar ao painel' : 'Mapa em tela cheia'} onPress={() => setFull((f) => !f)}
+        style={{ alignSelf: 'flex-end', marginHorizontal: 14, marginTop: -6, marginBottom: 10, width: 52, height: 52, borderRadius: 26, backgroundColor: '#101c0d', alignItems: 'center', justifyContent: 'center', elevation: 5 }}>
+        <Icon name={full ? 'fullscreen-exit' : 'fullscreen'} size={26} color="#faf1e4" />
+      </TouchableOpacity>}
       {/* o painel fica sempre visível: arrastar o mapa não esconde mais a parte de baixo */}
       <View style={{ maxHeight: '100%' }}>
       {<TouchableOpacity accessibilityRole="button" accessibilityLabel="Centralizar o mapa" onPress={() => setRecenter((n) => n + 1)}
         style={{ alignSelf: 'flex-end', margin: 14, width: 52, height: 52, borderRadius: 26, backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center', elevation: 5 }}>
         <Icon name="crosshairs-gps" size={26} color="#101c0d" />
       </TouchableOpacity>}
-      <View onLayout={(e) => setSheet(e.nativeEvent.layout.height)}
+      {!full && <View onLayout={(e) => setSheet(e.nativeEvent.layout.height)}
         style={{ backgroundColor: '#ffffff', borderTopLeftRadius: 34, borderTopRightRadius: 34, borderTopWidth: 1, borderColor: C.line, maxHeight: height * (map.searching ? 0.84 : map.sheetRatio || 0.7), elevation: 12, overflow: 'hidden' }}>
         {own ? children : <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 14 }}>{children}</ScrollView>}
-      </View>
+      </View>}
       </View>
     </View>
   );
