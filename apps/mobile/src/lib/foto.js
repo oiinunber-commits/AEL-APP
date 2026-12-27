@@ -4,7 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 const MAX = 10 * 1024 * 1024;
 
-async function camera(front) {
+async function camera(front, square) {
   if (Platform.OS !== 'web' && !(await ImagePicker.requestCameraPermissionsAsync()).granted) {
     throw new Error('Autorize a câmera nas permissões do app, ou escolha uma foto da galeria.');
   }
@@ -12,11 +12,12 @@ async function camera(front) {
     mediaTypes: ['images'],
     quality: 0.5,
     base64: true,
+    ...(square ? { allowsEditing: true, aspect: [1, 1] } : {}),
     cameraType: front ? ImagePicker.CameraType.front : ImagePicker.CameraType.back,
   });
 }
 
-async function gallery() {
+async function gallery(square) {
   if (Platform.OS !== 'web') {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
@@ -27,6 +28,7 @@ async function gallery() {
     mediaTypes: ['images'],
     quality: 0.5,
     base64: true,
+    ...(square ? { allowsEditing: true, aspect: [1, 1] } : {}),
   });
 }
 
@@ -56,8 +58,8 @@ export const getPhoto = ({ title, text, doc }) => new Promise((resolve, reject) 
       { text: 'Voltar', style: 'cancel', onPress: () => { picked = true; resolve(null); } },
       doc
         ? { text: 'Escolher arquivo', onPress: use(files) }
-        : { text: 'Galeria', onPress: use(gallery) },
-      { text: 'Tirar foto agora', onPress: use(() => camera(!doc)) },
+        : { text: 'Galeria', onPress: use(() => gallery(!doc)) },
+      { text: 'Tirar foto agora', onPress: use(() => camera(!doc, !doc)) },
     ],
     { cancelable: true, onDismiss: () => { if (!picked) resolve(null); } }
   );
