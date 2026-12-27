@@ -92,10 +92,14 @@ function Root() {
 
 /** Faixa que aparece por cima de tudo quando o servidor para de responder. */
 function Offline() {
-  const { top } = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   if (useOnline()) return null;
-  return <View accessibilityLiveRegion="polite" pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: top + 5, paddingBottom: 7, backgroundColor: '#b3580a', alignItems: 'center', elevation: 30, zIndex: 30 }}>
-    <Text style={{ color: '#fff', fontWeight: '800' }}>Sem internet, tentando reconectar…</Text></View>;
+  return <View accessibilityLiveRegion="polite" pointerEvents="none" style={{ position: 'absolute', bottom: bottom + 96, left: 0, right: 0, alignItems: 'center' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#101c0d', borderRadius: 999, paddingVertical: 8, paddingHorizontal: 14, borderWidth: 1, borderColor: '#faf1e433' }}>
+      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#c9d6a8' }} />
+      <Text style={{ color: '#faf1e4', fontWeight: '700', fontSize: 13 }}>Sem conexão, tentando de novo</Text>
+    </View>
+  </View>;
 }
 
 // link de acompanhar: .../app/#acompanhar=codigo
