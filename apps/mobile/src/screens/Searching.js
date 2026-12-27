@@ -90,11 +90,11 @@ export default function Searching({ ride, near, waited, arrive, onCancel }) {
         Estamos encontrando o melhor {pack ? 'entregador' : 'motorista'} para você</Text>
       <Text accessibilityLiveRegion="polite" style={{ color: MUSGO, fontFamily: FONT, fontSize: 13.5, fontWeight: '700', textAlign: 'center', marginTop: 4, paddingHorizontal: 8 }}>{waitText}</Text>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6, marginTop: 14 * u, paddingHorizontal: 2 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 14 * u, paddingHorizontal: 2 }}>
         {[['shield-check-outline', 'Motoristas verificados'], ['star-outline', 'Avaliação no app'], ['lightning-bolt-outline', 'Resposta rápida']].map(([icon, text]) => (
-          <View key={text} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 }}>
+          <View key={text} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
             <Icon name={icon} size={16} color={MUSGO} />
-            <Text numberOfLines={1} adjustsFontSizeToFit allowFontScaling={false} style={{ color: TEXTO, fontFamily: FONT, fontSize: 11.5, fontWeight: '700' }}>{text}</Text>
+            <Text numberOfLines={2} style={{ color: TEXTO, fontFamily: FONT, fontSize: 12, fontWeight: '700', textAlign: 'center', lineHeight: 15 }}>{text}</Text>
           </View>))}
       </View>
 
