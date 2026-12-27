@@ -58,7 +58,7 @@ export default function Driver({ userId, profile, onProfile, onSignOut }) {
   return (
     <View style={{ flex: 1 }}>
       <View style={{ flex: 1 }}>{home}
-        {tab !== 'home' && <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: tab === 'home' ? 0 : 96 }}>
+        {tab !== 'home' && <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
           {tab === 'money' ? <Wallet /> : tab === 'rides' ? <Activity driver rides={state?.rides} /> : <Menu {...{ profile, onProfile, onSignOut }} />}
         </View>}
       </View>
