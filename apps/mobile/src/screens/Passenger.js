@@ -143,7 +143,7 @@ function NewRide({ userId, name, me, city, recents, favorites, target, center, s
     const base = from || here;
     const etaMin = !to && base && nearby.length ? Math.min(...nearby.map((n) => minutesFor(kmBetween(base, n)))) : null;
     setMap(picking ? { picking: true, tapable: true, center: pair(picking === 'from' ? from || here || city : to || from || here || city) }
-      : { plain: false, chrome: false, faceOnly: !to, sheetRatio: to ? 0.7 : 0.56, tapable: true, etaMin, pending: pair(pending), pickup: pair(from), dest: pair(to), nearby: to ? [] : nearby });
+      : { plain: false, chrome: false, faceOnly: !to, sheetRatio: to ? 0.7 : 0.3, tapable: true, etaMin, pending: pair(pending), pickup: pair(from), dest: pair(to), nearby: to ? [] : nearby });
   }, [picking, from, to, nearby, pending]);
   useEffect(() => {
     if (!picking || !center) return;
